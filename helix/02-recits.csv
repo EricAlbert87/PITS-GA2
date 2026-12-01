@@ -1,0 +1,15 @@
+﻿ID externe,Description,Source
+RU-01,"En tant qu’investisseur, je veux importer les fichiers exportés des courtiers afin d’éviter la saisie manuelle.",Livrable 2
+RU-02,"En tant qu’investisseur, je veux fournir un état initial afin d’utiliser PITS malgré un historique incomplet.",Livrable 2
+RU-03,"En tant qu’investisseur, je veux réimporter des périodes qui se chevauchent afin d’éviter les doublons.",Livrable 2
+RU-04,"En tant qu’investisseur avancé, je veux calculer le PBR et les gains/pertes avec frais, devises et options afin d’estimer mes résultats fiscaux.",Livrable 2
+RU-05,"En tant qu’investisseur, je veux examiner et corriger les traitements et accepter/refuser une classification afin de garder le contrôle des calculs.",Livrable 2
+RU-06,"En tant que préparateur fiscal, je veux comparer les résultats aux documents fiscaux afin d’identifier les écarts à vérifier.",Livrable 2
+RU-07,"En tant qu’investisseur en options, je veux consulter les besoins de liquidités des puts et le statut des options afin de gérer mes positions.",Livrable 2
+RU-08,"En tant qu’investisseur avancé, je veux consulter le coût économique distinct du PBR afin d’évaluer ma position.",Livrable 2
+RU-09,"En tant qu’investisseur, je veux consulter les revenus et gains/pertes annuels afin de préparer ma déclaration.",Livrable 2
+RU-10,"En tant que préparateur fiscal, je veux retracer un montant jusqu’aux transactions afin de justifier les résultats.",Livrable 2
+RU-11,"En tant qu’investisseur, je veux consulter et exporter une année antérieure afin de répondre à une vérification fiscale.",Livrable 2
+RU-12,"En tant qu’investisseur, je veux empêcher toute connexion automatique aux courtiers ou transmission non autorisée afin de préserver la confidentialité.",Livrable 2
+RU-13,"En tant qu’investisseur, je veux simuler une vente sans modifier mes transactions afin d’estimer un gain ou une perte avant décision.","Déduit du livrable 2, à valider"
+RU-14,"En tant qu’investisseur, je veux consulter rapidement mes résultats et importer un historique volumineux afin d’éviter une attente excessive.","Déduit du livrable 2, à valider"

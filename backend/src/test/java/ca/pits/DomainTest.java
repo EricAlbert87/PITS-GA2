@@ -1,0 +1,3 @@
+package ca.pits;
+import org.junit.jupiter.api.Test;import static org.junit.jupiter.api.Assertions.*;import static ca.pits.Domain.*;import java.math.*;import java.util.*;
+class DomainTest { static BigDecimal n(String s){return new BigDecimal(s);} @Test void weightedCostAndSale(){var a=List.of(new Account("A","X","Marge","NON_ENREGISTRE"));var t=List.of(new Tx("1","A","2026-01-01","XYZ","ACHAT",n("100"),n("40"),n("10"),"CAD",n("1"),"2026-01-01","test","test",""),new Tx("2","A","2026-02-01","XYZ","VENTE",n("50"),n("60"),n("5"),"CAD",n("1"),"2026-02-01","test","test",""));var r=calculate(2026,a,t);assertEquals(n("990.00"),r.totals().get("Gains en capital"));assertEquals(n("40.10"),r.positions().get(0).average());assertEquals(r,calculate(2026,a,t));}}

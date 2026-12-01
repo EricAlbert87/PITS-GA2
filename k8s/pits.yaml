@@ -1,0 +1,92 @@
+apiVersion: v1
+kind: Secret
+metadata: {name: pits-db}
+type: Opaque
+stringData: {MYSQL_PASSWORD: pits-demo-local, MYSQL_ROOT_PASSWORD: pits-demo-root}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: pits-data}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 2Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: mysql}
+spec:
+  selector: {app: mysql}
+  ports: [{port: 3306, targetPort: 3306}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: mysql}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: mysql}}
+  template:
+    metadata: {labels: {app: mysql}}
+    spec:
+      containers:
+      - name: mysql
+        image: mysql:8.4
+        ports: [{containerPort: 3306}]
+        env:
+        - {name: MYSQL_DATABASE, value: pits}
+        - {name: MYSQL_USER, value: pits}
+        - {name: MYSQL_PASSWORD, valueFrom: {secretKeyRef: {name: pits-db, key: MYSQL_PASSWORD}}}
+        - {name: MYSQL_ROOT_PASSWORD, valueFrom: {secretKeyRef: {name: pits-db, key: MYSQL_ROOT_PASSWORD}}}
+        volumeMounts: [{name: data, mountPath: /var/lib/mysql}]
+        readinessProbe: {exec: {command: [sh, -c, 'mysqladmin ping -h localhost -u root -p"$MYSQL_ROOT_PASSWORD" --silent']}, initialDelaySeconds: 10, periodSeconds: 5}
+      volumes: [{name: data, persistentVolumeClaim: {claimName: pits-data}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: pits-api}
+spec:
+  selector: {app: pits-api}
+  ports: [{port: 8080, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: pits-api}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: pits-api}}
+  template:
+    metadata: {labels: {app: pits-api}}
+    spec:
+      containers:
+      - name: api
+        image: pits-api:1.0
+        imagePullPolicy: Never
+        ports: [{containerPort: 8080}]
+        env:
+        - {name: DB_URL, value: 'jdbc:mysql://mysql:3306/pits'}
+        - {name: DB_USER, value: pits}
+        - {name: DB_PASSWORD, valueFrom: {secretKeyRef: {name: pits-db, key: MYSQL_PASSWORD}}}
+        readinessProbe: {httpGet: {path: /actuator/health, port: 8080}, initialDelaySeconds: 15, periodSeconds: 5}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: pits-web}
+spec:
+  selector: {app: pits-web}
+  ports: [{port: 4100, targetPort: 4100}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: pits-web}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: pits-web}}
+  template:
+    metadata: {labels: {app: pits-web}}
+    spec:
+      containers:
+      - name: web
+        image: pits-web:1.0
+        imagePullPolicy: Never
+        ports: [{containerPort: 4100}]
+        readinessProbe: {httpGet: {path: /, port: 4100}, periodSeconds: 5}

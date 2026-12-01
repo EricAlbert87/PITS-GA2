@@ -1,0 +1,31 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: pits
+      MYSQL_USER: pits
+      MYSQL_PASSWORD: pits-demo-local
+      MYSQL_ROOT_PASSWORD: pits-demo-root
+    volumes: [pits-data:/var/lib/mysql]
+    healthcheck:
+      test: [CMD-SHELL, 'mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  pits-api:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/pits
+      DB_USER: pits
+      DB_PASSWORD: pits-demo-local
+    depends_on:
+      mysql: {condition: service_healthy}
+    ports: ['127.0.0.1:8080:8080']
+    restart: on-failure
+  pits-web:
+    build: ./frontend
+    depends_on: [pits-api]
+    ports: ['127.0.0.1:4100:4100']
+    restart: on-failure
+volumes:
+  pits-data:
