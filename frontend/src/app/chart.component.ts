@@ -1,18 +1,6 @@
 
-import {
-  Component,
-  Input,
-  Output,
-  EventEmitter,
-  ViewChild,
-  ElementRef,
-  AfterViewInit,
-  OnChanges,
-  OnDestroy,
-  NgZone
-} from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import Chart from 'chart.js/auto';
 
 export interface ChartPoint {
   label: string;
@@ -26,52 +14,122 @@ export interface ChartPoint {
   imports: [CommonModule],
   template: `
     <article class="chart-card">
-
       <h2>{{ title }}</h2>
+      <p>{{ description }}</p>
 
-      <p class="chart-description">
-        {{ description }}
+      <p *ngIf="!points.length">
+        Aucune donnée disponible.
       </p>
 
-      <div class="chart-container">
-        <canvas
-          #canvas
-          role="img"
-          [attr.aria-label]="title">
-        </canvas>
-      </div>
+      <svg
+        *ngIf="kind === 'line' && points.length"
+        viewBox="0 0 600 220"
+        role="img"
+        [attr.aria-label]="title">
 
-      <small *ngIf="selectable">
-        Cliquez sur un élément du graphique pour
-        consulter les données associées.
-      </small>
+        <line
+          *ngFor="let v of ticks"
+          x1="65"
+          x2="580"
+          [attr.y1]="y(v)"
+          [attr.y2]="y(v)"
+          stroke="#dce5ec" />
 
-      <details class="chart-details">
+        <text
+          *ngFor="let v of ticks"
+          x="60"
+          [attr.y]="y(v) + 4"
+          text-anchor="end"
+          font-size="10"
+          fill="#687b90">
+          {{ compact(v) }}
+        </text>
 
-        <summary>Consulter les valeurs du graphique</summary>
+        <line
+          x1="65"
+          x2="580"
+          [attr.y1]="y(0)"
+          [attr.y2]="y(0)"
+          stroke="#8a9caf" />
+
+        <polyline
+          [attr.points]="linePoints"
+          fill="none"
+          stroke="#168181"
+          stroke-width="3"
+          stroke-linejoin="round" />
+
+        <g *ngFor="let p of points; let i = index">
+
+          <circle
+            [attr.cx]="x(i)"
+            [attr.cy]="y(p.value)"
+            [attr.r]="selected === p.label ? 7 : 4"
+            [attr.fill]="color(p)"
+            [class.clickable]="selectable"
+            (click)="pick(p)">
+            <title>
+              {{ p.label }} : {{ money(p.value) }}
+            </title>
+          </circle>
+
+          <text
+            [attr.x]="x(i)"
+            y="205"
+            text-anchor="middle"
+            font-size="10"
+            fill="#687b90">
+            {{ p.label.slice(0, 3) }}
+          </text>
+
+        </g>
+
+      </svg>
+
+      <div
+        *ngFor="let p of points"
+        class="chart-row"
+        [class.chosen]="selected === p.label">
+
+        <button
+          *ngIf="selectable"
+          type="button"
+          class="chart-label"
+          (click)="pick(p)"
+          [attr.aria-pressed]="selected ? selected === p.label : null">
+          {{ p.label }}
+        </button>
+
+        <span *ngIf="!selectable">
+          {{ p.label }}
+        </span>
 
         <div
-          class="chart-value"
-          *ngFor="let point of points">
+          *ngIf="kind === 'bar'"
+          class="track"
+          [attr.title]="money(p.value)">
 
-          <button
-            *ngIf="selectable"
-            class="link"
-            (click)="pointSelected.emit(point.label)">
-            {{ point.label }}
-          </button>
+          <div
+            class="zero"
+            [style.left.%]="zero">
+          </div>
 
-          <span *ngIf="!selectable">
-            {{ point.label }}
-          </span>
-
-          <b [class.red]="point.value < 0">
-            {{ formatMoney(point.value) }}
-          </b>
+          <div
+            class="bar"
+            [style.left.%]="left(p.value)"
+            [style.width.%]="width(p.value)"
+            [style.background]="color(p)"
+            [class.clickable]="selectable"
+            (click)="pick(p)">
+          </div>
 
         </div>
 
-      </details>
+        <b [class.negative]="p.value < 0">
+          {{ money(p.value) }}
+        </b>
+
+      </div>
 
     </article>
   `,
@@ -79,258 +137,198 @@ export interface ChartPoint {
     :host {
       display: block;
       min-width: 0;
+      margin: 12px 0;
     }
 
     .chart-card {
-      height: 100%;
-      padding: 20px;
-      background: #ffffff;
+      background: white;
       border: 1px solid #dce5ec;
       border-radius: 9px;
+      padding: 17px;
+      min-width: 0;
     }
 
-    .chart-card h2 {
+    h2 {
+      margin: 0 0 6px;
       font-size: 16px;
-      margin: 0 0 5px;
-      color: #182b40;
     }
 
-    .chart-description {
-      color: #76879a;
+    p {
       font-size: 12px;
-      margin-bottom: 15px;
+      color: #687b90;
+      margin: 0 0 15px;
     }
 
-    .chart-container {
-      position: relative;
+    svg {
+      display: block;
       width: 100%;
-      height: 280px;
+      height: auto;
+      min-height: 140px;
       margin-bottom: 12px;
     }
 
-    .chart-details {
-      border-top: 1px solid #e8edf1;
-      padding-top: 12px;
-      margin-top: 12px;
-      color: #687b90;
+    .chart-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 7px 4px;
+      border-bottom: 1px solid #edf2f6;
       font-size: 12px;
     }
 
-    .chart-details summary {
+    .chart-row > span,
+    .chart-label {
+      flex: 1 1 130px;
+      min-width: 0;
+      text-align: left;
+    }
+
+    .chart-label {
+      border: 0;
+      background: none;
+      color: #117d82;
+      padding: 3px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .chart-row > b {
+      white-space: nowrap;
+      margin-left: auto;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .track {
+      flex: 2 1 110px;
+      height: 20px;
+      background: #edf2f6;
+      border-radius: 4px;
+      position: relative;
+      min-width: 40px;
+    }
+
+    .zero {
+      position: absolute;
+      height: 100%;
+      width: 1px;
+      background: #8395ac;
+    }
+
+    .bar {
+      position: absolute;
+      top: 3px;
+      height: 14px;
+      border-radius: 3px;
+    }
+
+    .clickable {
       cursor: pointer;
     }
 
-    .chart-value {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 0;
-      border-bottom: 1px solid #edf2f6;
+    .negative {
+      color: #b54146;
     }
 
-    .chart-value button {
-      color: #168181;
-      cursor: pointer;
+    .chosen {
+      background: #e0efee;
+      border-radius: 4px;
     }
 
-    @media (max-width: 650px) {
-      .chart-container {
-        height: 240px;
-      }
-
-      .chart-card {
-        padding: 12px;
-      }
+    .chart-label:focus-visible {
+      outline: 2px solid #168181;
+      outline-offset: 2px;
     }
   `]
 })
-export class ChartComponent
-  implements AfterViewInit, OnChanges, OnDestroy {
+export class ChartComponent {
 
   @Input() title = '';
   @Input() description = '';
   @Input() kind: 'bar' | 'line' = 'bar';
   @Input() points: ChartPoint[] = [];
   @Input() selectable = false;
+  @Input() selected = '';
 
   @Output() pointSelected = new EventEmitter<string>();
 
-  @ViewChild('canvas')
-  canvas?: ElementRef<HTMLCanvasElement>;
-
-  private chart?: Chart<'bar' | 'line', number[], string>;
-  private signature = '';
-
-  constructor(private zone: NgZone) {}
-
-  ngAfterViewInit(): void {
-    this.drawChart();
+  get min(): number {
+    return Math.min(
+      0,
+      ...this.points.map(p => p.value)
+    );
   }
 
-  ngOnChanges(): void {
-    this.drawChart();
+  get max(): number {
+    return Math.max(
+      0,
+      ...this.points.map(p => p.value)
+    );
   }
 
-  ngOnDestroy(): void {
-    this.chart?.destroy();
+  get span(): number {
+    return this.max - this.min || 1;
   }
 
-  formatMoney(value: number): string {
+  get zero(): number {
+    return -this.min / this.span * 100;
+  }
+
+  left(value: number): number {
+    return (Math.min(0, value) - this.min)
+      / this.span * 100;
+  }
+
+  width(value: number): number {
+    return Math.abs(value)
+      / this.span * 100;
+  }
+
+  get ticks(): number[] {
+    return Array.from(
+      { length: 5 },
+      (_, i) => this.min + this.span * i / 4
+    );
+  }
+
+  x(index: number): number {
+    return 65 + 515 * index /
+      Math.max(1, this.points.length - 1);
+  }
+
+  y(value: number): number {
+    return 185 - 165 *
+      (value - this.min) / this.span;
+  }
+
+  get linePoints(): string {
+    return this.points.map(
+      (p, i) => `${this.x(i)},${this.y(p.value)}`
+    ).join(' ');
+  }
+
+  color(p: ChartPoint): string {
+    return p.value < 0
+      ? '#b54146'
+      : p.color || '#168181';
+  }
+
+  pick(p: ChartPoint): void {
+    if (this.selectable) {
+      this.pointSelected.emit(p.label);
+    }
+  }
+
+  money(value: number): string {
     return new Intl.NumberFormat('fr-CA', {
       style: 'currency',
       currency: 'CAD'
     }).format(value);
   }
 
-  private drawChart(): void {
-    if (!this.canvas) {
-      return;
-    }
-
-    const signature = JSON.stringify({
-      kind: this.kind,
-      points: this.points,
-      selectable: this.selectable
-    });
-
-    if (signature === this.signature) {
-      return;
-    }
-
-    this.signature = signature;
-
-    this.chart?.destroy();
-
-    const colors = this.points.map(point =>
-      point.color ||
-      (point.value < 0 ? '#b54146' : '#168181')
-    );
-
-    this.chart = new Chart<'bar' | 'line', number[], string>(
-      this.canvas.nativeElement,
-      {
-        type: this.kind,
-
-        data: {
-          labels: this.points.map(point => point.label),
-
-          datasets: [{
-            label: 'Montant en CAD',
-
-            data: this.points.map(point => point.value),
-
-            backgroundColor: this.kind === 'line'
-              ? 'rgba(22, 129, 129, 0.12)'
-              : colors,
-
-            borderColor: this.kind === 'line'
-              ? '#168181'
-              : colors,
-
-            borderWidth: this.kind === 'line' ? 3 : 1,
-
-            ...(this.kind === 'line'
-              ? {
-                  fill: true,
-                  tension: 0.25,
-                  pointRadius: 4,
-                  pointHoverRadius: 7,
-                  pointBackgroundColor: '#168181'
-                }
-              : {
-                  borderRadius: 6,
-                  maxBarThickness: 65
-                })
-          }]
-        },
-
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          locale: 'fr-CA',
-
-          animation: {
-            duration: 350
-          },
-
-          interaction: {
-            mode: 'nearest',
-            intersect: false
-          },
-
-          plugins: {
-            legend: {
-              display: false
-            },
-
-            tooltip: {
-              backgroundColor: '#111f34',
-              titleColor: '#ffffff',
-              bodyColor: '#ffffff',
-              padding: 12,
-              displayColors: false,
-
-              callbacks: {
-                label: context =>
-                  this.formatMoney(context.parsed.y ?? 0)
-              }
-            }
-          },
-
-          scales: {
-            x: {
-              grid: {
-                display: false
-              },
-
-              ticks: {
-                color: '#687b90',
-                maxRotation: 45,
-                font: {
-                  size: 11
-                }
-              }
-            },
-
-            y: {
-              beginAtZero: true,
-
-              grid: {
-                color: '#e8edf1'
-              },
-
-              ticks: {
-                color: '#687b90',
-
-                callback: value =>
-                  this.formatMoney(Number(value))
-              }
-            }
-          },
-
-          onHover: (_event, elements, chart) => {
-            chart.canvas.style.cursor =
-              this.selectable && elements.length
-                ? 'pointer'
-                : 'default';
-          },
-
-          onClick: (_event, elements) => {
-            if (!this.selectable || !elements.length) {
-              return;
-            }
-
-            const point = this.points[elements[0].index];
-
-            if (point) {
-              this.zone.run(() => {
-                this.pointSelected.emit(point.label);
-              });
-            }
-          }
-        }
-      }
-    );
+  compact(value: number): string {
+    return new Intl.NumberFormat('fr-CA', {
+      notation: 'compact',
+      maximumFractionDigits: 1
+    }).format(value) + ' $';
   }
 }

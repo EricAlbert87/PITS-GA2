@@ -2,28 +2,20 @@
 <div class="shell">
 
   <aside>
-
     <div class="brand">
       <div class="logo">P</div>
-
       <div>
         <b>PITS</b>
         <small>PERSONAL INVESTMENT TAX SYSTEM</small>
       </div>
     </div>
 
-    <div class="navtitle">
-      ESPACE INVESTISSEUR
-    </div>
+    <div class="navtitle">ESPACE INVESTISSEUR</div>
 
-    <button
-      *ngFor="let n of nav"
-      [class.active]="page === n.id"
+    <button *ngFor="let n of nav"
+      [class.active]="page===n.id"
       (click)="go(n.id)">
-
-      <span>{{ n.icon }}</span>
-      {{ n.label }}
-
+      <span>{{n.icon}}</span>{{n.label}}
     </button>
 
     <div class="sidefoot">
@@ -31,50 +23,31 @@
       <br>
       <small>Équipe GA2 · SEG 3501</small>
     </div>
-
   </aside>
 
   <main>
 
     <header>
-
       <span>
         ESPACE PERSONNEL /
-
         <b>
-          {{
-            page === 'dashboard'
-              ? 'Tableau de bord'
-              : page === 'import'
-                ? 'Importation'
-                : page === 'report'
-                  ? 'Rapport fiscal'
-                  : page === 'positions'
-                    ? 'Positions'
-                    : page === 'transactions'
-                      ? 'Transactions'
-                      : 'Paramètres'
-          }}
+          {{page==='dashboard'?'Tableau de bord':
+            page==='import'?'Importation':
+            page==='report'?'Rapport fiscal':
+            page==='positions'?'Positions':
+            page==='transactions'?'Transactions':
+            'Paramètres'}}
         </b>
       </span>
 
       <div>
         Année fiscale
-
-        <select
-          [(ngModel)]="year"
+        <select [(ngModel)]="year"
           (ngModelChange)="refresh()">
-
-          <option
-            *ngFor="let y of years"
-            [ngValue]="y">
-            {{ y }}
-          </option>
-
+          <option *ngFor="let y of years"
+            [ngValue]="y">{{y}}</option>
         </select>
-
       </div>
-
     </header>
 
     <section class="content">
@@ -86,11 +59,11 @@
       </div>
 
       <div class="message error" *ngIf="error">
-        {{ error }}
+        {{error}}
       </div>
 
       <div class="message good" *ngIf="notice">
-        {{ notice }}
+        {{notice}}
       </div>
 
       <div class="message" *ngIf="busy">
@@ -99,85 +72,67 @@
 
       <!-- TABLEAU DE BORD -->
 
-      <ng-container *ngIf="page === 'dashboard'">
+      <ng-container *ngIf="page==='dashboard'">
 
         <div class="heading">
-
           <div>
             <h1>Vue d’ensemble</h1>
-
             <p>
               Surveillez vos liquidités, vos positions
               et vos résultats fiscaux.
             </p>
           </div>
 
-          <button
-            class="secondary"
+          <button class="secondary"
             (click)="refresh()">
             ↻ Actualiser
           </button>
-
         </div>
 
         <div class="grid four">
 
           <article>
             <label>Liquidités disponibles</label>
-            <strong>{{ money(cash) }}</strong>
+            <strong>{{money(cash)}}</strong>
             <small>Montant déclaré</small>
           </article>
 
           <article>
             <label>Attribution des puts</label>
-            <strong>{{ money(required) }}</strong>
+            <strong>{{money(required)}}</strong>
             <small>Exposition brute · CAD</small>
           </article>
 
           <article>
             <label>Actifs liquides désignés</label>
-
             <strong class="teal">
-              {{ money(assets) }}
+              {{money(assets)}}
             </strong>
-
             <small>Valeur saisie manuellement</small>
           </article>
 
           <article>
             <label>Couverture nette</label>
-
             <strong
-              class="teal"
-              [class.red]="cash + assets - required < 0">
-
-              {{ money(cash + assets - required) }}
-
+              [class.red]="cash+assets-required<0"
+              class="teal">
+              {{money(cash+assets-required)}}
             </strong>
-
             <small>Liquidités + actifs − puts</small>
           </article>
 
         </div>
 
-        <h2>Résultats de l’année {{ year }}</h2>
+        <h2>Résultats de l’année {{year}}</h2>
 
         <div class="grid four">
-
           <article *ngFor="let t of totals">
-
-            <label>{{ t.key }}</label>
-
-            <strong
-              class="teal"
-              [class.red]="t.value < 0">
-
-              {{ money(t.value) }}
-
+            <label>{{t.key}}</label>
+            <strong [class.red]="t.value<0"
+              class="teal">
+              {{money(t.value)}}
             </strong>
-
           </article>
-
         </div>
 
         <h2>Analyse financière</h2>
@@ -186,8 +141,7 @@
 
           <app-chart
             title="Résultats fiscaux annuels"
-            description="Gains, pertes et revenus des comptes non enregistrés."
-            kind="bar"
+            description="Cliquez sur une catégorie pour ouvrir le rapport fiscal."
             [points]="annualChart"
             [selectable]="true"
             (pointSelected)="openChartCategory($event)">
@@ -195,8 +149,7 @@
 
           <app-chart
             title="Couverture des liquidités"
-            description="Liquidités disponibles et exposition liée aux puts vendus."
-            kind="bar"
+            description="Liquidités et exposition aux puts vendus."
             [points]="liquidityChart">
           </app-chart>
 
@@ -205,15 +158,11 @@
         <div class="panel">
 
           <div class="panelhead">
-
             <h2>Options ouvertes</h2>
-
-            <button
-              class="link"
+            <button class="link"
               (click)="go('settings')">
               Gérer les options
             </button>
-
           </div>
 
           <p class="muted">
@@ -222,7 +171,6 @@
           </p>
 
           <table>
-
             <thead>
               <tr>
                 <th>Titre</th>
@@ -233,35 +181,21 @@
                 <th>Liquidités</th>
               </tr>
             </thead>
-
             <tbody>
-
               <tr *ngFor="let o of activeOptions">
-
-                <td><b>{{ o.symbol }}</b></td>
-
-                <td>{{ o.type }}</td>
-
+                <td><b>{{o.symbol}}</b></td>
+                <td>{{o.type}}</td>
+                <td>{{o.strike}} {{o.currency}}</td>
+                <td>{{o.expiry}}</td>
                 <td>
-                  {{ o.strike }} {{ o.currency }}
-                </td>
-
-                <td>{{ o.expiry }}</td>
-
-                <td>
-                  <span
-                    class="pill"
-                    [class.warn]="status(o) === 'ITM'">
-                    {{ status(o) }}
+                  <span class="pill"
+                    [class.warn]="status(o)==='ITM'">
+                    {{status(o)}}
                   </span>
                 </td>
-
-                <td>{{ money(liquidity(o)) }}</td>
-
+                <td>{{money(liquidity(o))}}</td>
               </tr>
-
             </tbody>
-
           </table>
 
         </div>
@@ -269,11 +203,9 @@
         <div class="grid split">
 
           <article>
-
             <h2>Positions</h2>
 
             <table>
-
               <thead>
                 <tr>
                   <th>Titre</th>
@@ -281,49 +213,36 @@
                   <th>Coût unitaire</th>
                 </tr>
               </thead>
-
               <tbody>
-
                 <tr *ngFor="let p of report.positions">
-
                   <td>
-                    <button
-                      class="link"
+                    <button class="link"
                       (click)="openPosition(p)">
-                      {{ p.symbol }}
+                      {{p.symbol}}
                     </button>
                   </td>
-
-                  <td>{{ p.quantity }}</td>
-
-                  <td>{{ money(p.average) }}</td>
-
+                  <td>{{p.quantity}}</td>
+                  <td>{{money(p.average)}}</td>
                 </tr>
-
               </tbody>
-
             </table>
 
           </article>
 
           <article>
-
             <h2>Actions rapides</h2>
 
-            <button
-              class="primary wide"
+            <button class="primary wide"
               (click)="go('import')">
               Importer des transactions
             </button>
 
-            <button
-              class="secondary wide"
+            <button class="secondary wide"
               (click)="go('report')">
               Rapport fiscal annuel
             </button>
 
-            <button
-              class="secondary wide"
+            <button class="secondary wide"
               (click)="go('transactions')">
               Ajouter une transaction
             </button>
@@ -336,7 +255,7 @@
 
       <!-- IMPORTATION -->
 
-      <ng-container *ngIf="page === 'import'">
+      <ng-container *ngIf="page==='import'">
 
         <h1>Importer des transactions</h1>
 
@@ -346,31 +265,27 @@
         </p>
 
         <div class="panel">
-
           <h2>Source de l’importation</h2>
 
           <p>
-            CSV ou XLSX · Format PITS fourni dans
-            le dossier exemples · Identifiant stable
-            obligatoire.
+            CSV ou XLSX · format PITS fourni
+            dans le dossier exemples ·
+            identifiant stable obligatoire.
           </p>
 
           <div class="formrow">
 
-            <input
-              type="file"
+            <input type="file"
               accept=".csv,.xlsx"
               (change)="chooseFile($event)">
 
-            <button
-              class="primary"
-              [disabled]="!file || busy"
+            <button class="primary"
+              [disabled]="!file||busy"
               (click)="inspect()">
               Analyser le fichier
             </button>
 
           </div>
-
         </div>
 
         <ng-container *ngIf="preview">
@@ -381,22 +296,22 @@
 
             <article>
               <label>Transactions valides</label>
-
               <strong class="teal">
-                {{ preview.valid.length }}
+                {{preview.valid.length}}
               </strong>
             </article>
 
             <article>
               <label>Doublons</label>
-              <strong>{{ preview.duplicates.length }}</strong>
+              <strong>
+                {{preview.duplicates.length}}
+              </strong>
             </article>
 
             <article>
               <label>Erreurs</label>
-
               <strong class="red">
-                {{ preview.errors.length }}
+                {{preview.errors.length}}
               </strong>
             </article>
 
@@ -407,7 +322,6 @@
             <h2>Transactions à confirmer</h2>
 
             <table>
-
               <thead>
                 <tr>
                   <th>ID</th>
@@ -418,65 +332,46 @@
                   <th>Décision</th>
                 </tr>
               </thead>
-
               <tbody>
-
-                <tr
-                  *ngFor="
-                    let t of preview.valid;
-                    let i = index
-                  ">
-
-                  <td>{{ t.id }}</td>
-                  <td>{{ t.date }}</td>
-                  <td>{{ t.symbol }}</td>
-                  <td>{{ t.type }}</td>
-
+                <tr *ngFor="let t of preview.valid;let i=index">
+                  <td>{{t.id}}</td>
+                  <td>{{t.date}}</td>
+                  <td>{{t.symbol}}</td>
+                  <td>{{t.type}}</td>
+                  <td>{{t.price}} {{t.currency}}</td>
                   <td>
-                    {{ t.price }} {{ t.currency }}
-                  </td>
-
-                  <td>
-                    <button
-                      class="secondary"
+                    <button class="secondary"
                       (click)="exclude(i)">
                       Exclure
                     </button>
                   </td>
-
                 </tr>
-
               </tbody>
-
             </table>
 
             <h3>Doublons ignorés</h3>
 
-            <div
-              *ngFor="let x of preview.duplicates"
+            <div *ngFor="let x of preview.duplicates"
               class="muted">
-              {{ x }}
+              {{x}}
             </div>
 
             <h3>Erreurs à corriger dans le fichier</h3>
 
-            <div
-              *ngFor="let x of preview.errors"
+            <div *ngFor="let x of preview.errors"
               class="red">
-              {{ x }}
+              {{x}}
             </div>
 
             <div class="actions">
 
-              <button
-                class="secondary"
-                (click)="preview = null">
+              <button class="secondary"
+                (click)="preview=null">
                 Annuler
               </button>
 
-              <button
-                class="primary"
-                [disabled]="busy || !preview.valid.length"
+              <button class="primary"
+                [disabled]="busy||!preview.valid.length"
                 (click)="commit()">
                 Confirmer l’importation
               </button>
@@ -491,13 +386,13 @@
 
       <!-- RAPPORT FISCAL -->
 
-      <ng-container *ngIf="page === 'report'">
+      <ng-container *ngIf="page==='report'">
 
         <h1>Rapport fiscal annuel</h1>
 
         <p>
           Résultats des comptes non enregistrés ·
-          {{ year }} · Règles {{ report.version }}
+          {{year}} · Règles {{report.version}}
         </p>
 
         <div class="grid split">
@@ -507,28 +402,20 @@
             <h2>Résumé annuel</h2>
 
             <table>
-
               <thead>
                 <tr>
                   <th>Catégorie</th>
                   <th>Montant CAD</th>
                 </tr>
               </thead>
-
               <tbody>
-
                 <tr *ngFor="let t of totals">
-
-                  <td>{{ t.key }}</td>
-
-                  <td [class.red]="t.value < 0">
-                    <b>{{ money(t.value) }}</b>
+                  <td>{{t.key}}</td>
+                  <td [class.red]="t.value<0">
+                    <b>{{money(t.value)}}</b>
                   </td>
-
                 </tr>
-
               </tbody>
-
             </table>
 
           </article>
@@ -545,37 +432,28 @@
               Catégorie
 
               <select [(ngModel)]="compareCategory">
-
                 <option *ngFor="let t of totals">
-                  {{ t.key }}
+                  {{t.key}}
                 </option>
-
               </select>
-
             </label>
 
             <label>
               Montant du document fiscal (CAD)
 
-              <input
-                type="number"
+              <input type="number"
                 [(ngModel)]="comparison">
-
             </label>
 
             <p>
               Résultat PITS :
-
-              <b>
-                {{ money(report.totals[compareCategory]) }}
-              </b>
+              <b>{{money(report.totals[compareCategory])}}</b>
             </p>
 
             <p>
               Écart (PITS − document) :
-
-              <b [class.red]="delta !== 0">
-                {{ money(delta) }}
+              <b [class.red]="delta!==0">
+                {{money(delta)}}
               </b>
             </p>
 
@@ -594,8 +472,7 @@
 
             <h2>Analyse interactive des résultats</h2>
 
-            <button
-              class="secondary"
+            <button class="secondary"
               (click)="clearChartFilters()">
               Réinitialiser les filtres
             </button>
@@ -615,10 +492,9 @@
                   Toutes les catégories
                 </option>
 
-                <option
-                  *ngFor="let t of totals"
+                <option *ngFor="let t of totals"
                   [value]="t.key">
-                  {{ t.key }}
+                  {{t.key}}
                 </option>
 
               </select>
@@ -630,19 +506,15 @@
 
               <select
                 [ngModel]="chartMonth"
-                (ngModelChange)="
-                  chartMonth = $event;
-                  selectedLine = null
-                ">
+                (ngModelChange)="setChartMonth($event)">
 
                 <option value="">
                   Toute l’année
                 </option>
 
-                <option
-                  *ngFor="let month of chartMonths"
-                  [value]="month">
-                  {{ month }}
+                <option *ngFor="let m of chartMonths"
+                  [value]="m">
+                  {{m}}
                 </option>
 
               </select>
@@ -653,36 +525,20 @@
 
           <app-chart
             title="Évolution mensuelle des résultats"
-            description="Cliquez sur un mois pour filtrer les transactions justificatives."
+            description="Sélectionnez un mois pour filtrer les résultats justificatifs."
             kind="line"
             [points]="monthlyChart"
             [selectable]="true"
+            [selected]="chartMonth"
             (pointSelected)="toggleChartMonth($event)">
           </app-chart>
 
-          <div
-            class="trace"
-            *ngIf="chartCategory || chartMonth">
-
-            <b>Filtres actifs</b>
-
-            <p>
-              Catégorie :
-              {{ chartCategory || 'Toutes les catégories' }}
-            </p>
-
-            <p>
-              Période :
-              {{ chartMonth || 'Toute l’année' }}
-              {{ year }}
-            </p>
-
-            <small>
-              {{ filteredReportLines.length }}
-              transaction(s) justificative(s)
-            </small>
-
-          </div>
+          <p *ngIf="chartMonth || chartCategory"
+            class="muted">
+            {{chartCategory || 'Toutes les catégories'}} ·
+            {{chartMonth || 'Toute l’année'}} ·
+            {{filteredReportLines.length}} résultat(s)
+          </p>
 
         </div>
 
@@ -691,11 +547,9 @@
           <h2>Traçabilité des calculs</h2>
 
           <table>
-
             <thead>
               <tr>
                 <th>Transaction</th>
-                <th>Date</th>
                 <th>Titre</th>
                 <th>Catégorie</th>
                 <th>Montant</th>
@@ -704,103 +558,75 @@
             </thead>
 
             <tbody>
-
               <tr *ngFor="let l of filteredReportLines">
-
-                <td>{{ l.id }}</td>
-                <td>{{ l.date }}</td>
-                <td>{{ l.symbol }}</td>
-                <td>{{ l.category }}</td>
-
-                <td [class.red]="l.amount < 0">
-                  {{ money(l.amount) }}
-                </td>
-
+                <td>{{l.id}}</td>
+                <td>{{l.symbol}}</td>
+                <td>{{l.category}}</td>
+                <td>{{money(l.amount)}}</td>
                 <td>
-                  <button
-                    class="link"
-                    (click)="selectedLine = l">
+                  <button class="link"
+                    (click)="selectedLine=l">
                     Voir le calcul
                   </button>
                 </td>
-
               </tr>
-
-              <tr *ngIf="!filteredReportLines.length">
-                <td colspan="6" class="muted">
-                  Aucune transaction ne correspond
-                  aux filtres sélectionnés.
-                </td>
-              </tr>
-
             </tbody>
-
           </table>
 
           <div class="trace" *ngIf="selectedLine">
 
             <h3>
-              {{ selectedLine.category }} ·
-              {{ selectedLine.id }}
+              {{selectedLine.category}} ·
+              {{selectedLine.id}}
             </h3>
 
             <strong>
-              {{ selectedLine.formula }} =
-              {{ money(selectedLine.amount) }}
+              {{selectedLine.formula}} =
+              {{money(selectedLine.amount)}}
             </strong>
 
             <p>Transactions justificatives :</p>
 
             <div *ngFor="let id of selectedLine.trace">
-
-              {{ id }} ·
-              {{ track(id)?.date }} ·
-              {{ track(id)?.type }} ·
-              {{ track(id)?.source }} ·
-              taux {{ track(id)?.rate }}
-              ({{ track(id)?.rateSource }})
-
+              {{id}} ·
+              {{track(id)?.date}} ·
+              {{track(id)?.type}} ·
+              {{track(id)?.source}} ·
+              taux {{track(id)?.rate}}
+              ({{track(id)?.rateSource}})
             </div>
 
           </div>
 
         </div>
 
-        <div
-          class="panel"
+        <div class="panel"
           *ngIf="report.warnings.length">
 
           <h2>Alertes à vérifier</h2>
 
-          <p
-            *ngFor="let w of report.warnings"
+          <p *ngFor="let w of report.warnings"
             class="warning">
-            {{ w }}
+            {{w}}
           </p>
 
         </div>
 
         <div class="panel actions">
 
-          <span>
-            Exporter les résultats annuels complets
-            et les références
-          </span>
+          <span>Exporter les résultats et les références</span>
 
-          <button
-            class="secondary"
+          <button class="secondary"
             (click)="download('md')">
             Exporter Markdown
           </button>
 
-          <button
-            class="primary"
+          <button class="primary"
             (click)="download('csv')">
             Exporter CSV
           </button>
 
-          <button
-            class="secondary"
+          <button class="secondary"
             (click)="download('json')">
             Dossier JSON
           </button>
@@ -811,33 +637,26 @@
 
       <!-- POSITIONS -->
 
-      <ng-container *ngIf="page === 'positions'">
+      <ng-container *ngIf="page==='positions'">
 
         <div class="heading">
 
           <div>
-
             <h1>
-              Position · {{ position?.symbol || '—' }}
+              Position · {{position?.symbol||'—'}}
             </h1>
 
             <p>
               Comprenez le coût fiscal et économique
               de vos placements.
             </p>
-
           </div>
 
           <select [(ngModel)]="selected">
-
-            <option
-              *ngFor="let p of report.positions"
+            <option *ngFor="let p of report.positions"
               [value]="key(p)">
-
-              {{ p.symbol }} · {{ p.scope }}
-
+              {{p.symbol}} · {{p.scope}}
             </option>
-
           </select>
 
         </div>
@@ -848,45 +667,30 @@
 
             <article>
               <label>Quantité détenue</label>
-              <strong>{{ p.quantity }}</strong>
+              <strong>{{p.quantity}}</strong>
             </article>
 
             <article>
-
               <label>
-                {{
-                  p.scope === 'NON_ENREGISTRE'
-                    ? 'PBR total'
-                    : 'Coût de suivi'
-                }}
+                {{p.scope==='NON_ENREGISTRE'
+                  ?'PBR total':'Coût de suivi'}}
               </label>
-
-              <strong>{{ money(p.cost) }}</strong>
-
+              <strong>{{money(p.cost)}}</strong>
             </article>
 
             <article>
-
               <label>
-                {{
-                  p.scope === 'NON_ENREGISTRE'
-                    ? 'PBR fiscal / unité'
-                    : 'Coût / unité'
-                }}
+                {{p.scope==='NON_ENREGISTRE'
+                  ?'PBR fiscal / unité':'Coût / unité'}}
               </label>
-
-              <strong>{{ money(p.average) }}</strong>
-
+              <strong>{{money(p.average)}}</strong>
             </article>
 
             <article>
-
               <label>Coût économique / unité</label>
-
               <strong class="teal">
-                {{ money(p.economicAverage) }}
+                {{money(p.economicAverage)}}
               </strong>
-
             </article>
 
           </div>
@@ -895,15 +699,9 @@
 
             <article>
 
-              <h2>
-                {{
-                  p.scope === 'NON_ENREGISTRE'
-                    ? 'Coût fiscal'
-                    : 'Coût de suivi'
-                }}
-              </h2>
+              <h2>Coût fiscal</h2>
 
-              <strong>{{ money(p.average) }}</strong>
+              <strong>{{money(p.average)}}</strong>
 
               <p>
                 Coût restant / quantité.
@@ -918,7 +716,7 @@
               <h2>Coût moyen économique</h2>
 
               <strong class="teal">
-                {{ money(p.economicAverage) }}
+                {{money(p.economicAverage)}}
               </strong>
 
               <p>
@@ -930,71 +728,17 @@
 
           </div>
 
-          <div class="grid split">
-
-            <app-chart
-              title="Comparaison des coûts de la position"
-              description="Comparaison du coût fiscal ou de suivi et du coût économique par unité."
-              kind="bar"
-              [points]="positionChart">
-            </app-chart>
-
-            <article>
-
-              <h2>Analyse du coût de la position</h2>
-
-              <label>
-                {{
-                  p.scope === 'NON_ENREGISTRE'
-                    ? 'PBR fiscal par unité'
-                    : 'Coût de suivi par unité'
-                }}
-              </label>
-
-              <strong>
-                {{ money(p.average) }}
-              </strong>
-
-              <br>
-
-              <label>
-                Coût économique par unité
-              </label>
-
-              <strong class="teal">
-                {{ money(p.economicAverage) }}
-              </strong>
-
-              <br>
-
-              <label>Différence par unité</label>
-
-              <strong
-                [class.teal]="positionCostDifference >= 0"
-                [class.red]="positionCostDifference < 0">
-
-                {{ money(positionCostDifference) }}
-
-              </strong>
-
-              <br>
-
-              <small>
-                Le coût économique constitue un
-                indicateur distinct du traitement
-                fiscal officiel.
-              </small>
-
-            </article>
-
-          </div>
+          <app-chart
+            title="Comparaison des coûts de la position"
+            description="Le coût économique est distinct du traitement fiscal."
+            [points]="positionChart">
+          </app-chart>
 
           <div class="panel">
 
             <h2>Historique des transactions</h2>
 
             <table>
-
               <thead>
                 <tr>
                   <th>Date</th>
@@ -1005,26 +749,16 @@
                   <th>Frais</th>
                 </tr>
               </thead>
-
               <tbody>
-
                 <tr *ngFor="let t of relevantTx">
-
-                  <td>{{ t.date }}</td>
-                  <td>{{ t.id }}</td>
-                  <td>{{ t.type }}</td>
-                  <td>{{ t.quantity }}</td>
-
-                  <td>
-                    {{ t.price }} {{ t.currency }}
-                  </td>
-
-                  <td>{{ t.fee }}</td>
-
+                  <td>{{t.date}}</td>
+                  <td>{{t.id}}</td>
+                  <td>{{t.type}}</td>
+                  <td>{{t.quantity}}</td>
+                  <td>{{t.price}} {{t.currency}}</td>
+                  <td>{{t.fee}}</td>
                 </tr>
-
               </tbody>
-
             </table>
 
           </div>
@@ -1034,17 +768,13 @@
             <h2>Options associées</h2>
 
             <div *ngFor="let o of activeOptions">
-
-              <p *ngIf="o.symbol === p.symbol">
-
-                {{ o.type }} ·
-                {{ o.strike }} {{ o.currency }} ·
-                {{ status(o) }} ·
-                référence {{ o.reference }}
-                au {{ o.referenceDate }}
-
+              <p *ngIf="o.symbol===p.symbol">
+                {{o.type}} ·
+                {{o.strike}} {{o.currency}} ·
+                {{status(o)}} ·
+                référence {{o.reference}}
+                au {{o.referenceDate}}
               </p>
-
             </div>
 
           </div>
@@ -1057,25 +787,19 @@
 
               <label>
                 Quantité
-
-                <input
-                  type="number"
+                <input type="number"
                   [(ngModel)]="saleQuantity">
               </label>
 
               <label>
                 Prix unitaire
-
-                <input
-                  type="number"
+                <input type="number"
                   [(ngModel)]="salePrice">
               </label>
 
               <label>
                 Frais
-
-                <input
-                  type="number"
+                <input type="number"
                   [(ngModel)]="saleFee">
               </label>
 
@@ -1083,15 +807,11 @@
 
             <p>
               Gain ou perte brute estimé(e) :
-
               <b>
-                {{
-                  simulation === null
-                    ? 'Simulation non disponible'
-                    : money(simulation)
-                }}
+                {{simulation===null
+                  ?'Simulation non disponible'
+                  :money(simulation)}}
               </b>
-
             </p>
 
             <small>
@@ -1103,18 +823,11 @@
 
         </ng-container>
 
-        <div class="panel" *ngIf="!position">
-          <p>
-            Aucune position disponible pour
-            l’année sélectionnée.
-          </p>
-        </div>
-
       </ng-container>
 
       <!-- TRANSACTIONS -->
 
-      <ng-container *ngIf="page === 'transactions'">
+      <ng-container *ngIf="page==='transactions'">
 
         <h1>Transactions</h1>
 
@@ -1132,29 +845,18 @@
               [(ngModel)]="filter">
 
             <select [(ngModel)]="accountFilter">
-
-              <option value="">
-                Tous les comptes
-              </option>
-
-              <option
-                *ngFor="let a of state.accounts"
+              <option value="">Tous les comptes</option>
+              <option *ngFor="let a of state.accounts"
                 [value]="a.id">
-                {{ a.name }}
+                {{a.name}}
               </option>
-
             </select>
 
             <select [(ngModel)]="typeFilter">
-
-              <option value="">
-                Tous les types
-              </option>
-
+              <option value="">Tous les types</option>
               <option *ngFor="let t of types">
-                {{ t }}
+                {{t}}
               </option>
-
             </select>
 
             <label>
@@ -1170,7 +872,6 @@
           </div>
 
           <table>
-
             <thead>
               <tr>
                 <th>ID</th>
@@ -1182,41 +883,27 @@
                 <th>Actions</th>
               </tr>
             </thead>
-
             <tbody>
-
               <tr *ngFor="let t of filtered">
-
-                <td>{{ t.id }}</td>
-                <td>{{ t.date }}</td>
-                <td>{{ t.symbol }}</td>
-                <td>{{ t.account }}</td>
-                <td>{{ t.type }}</td>
-
+                <td>{{t.id}}</td>
+                <td>{{t.date}}</td>
+                <td>{{t.symbol}}</td>
+                <td>{{t.account}}</td>
+                <td>{{t.type}}</td>
+                <td>{{t.price}} {{t.currency}}</td>
                 <td>
-                  {{ t.price }} {{ t.currency }}
-                </td>
-
-                <td>
-
-                  <button
-                    class="link"
+                  <button class="link"
                     (click)="edit(t)">
                     Modifier
                   </button>
 
-                  <button
-                    class="link red"
+                  <button class="link red"
                     (click)="deleteTx(t)">
                     Supprimer
                   </button>
-
                 </td>
-
               </tr>
-
             </tbody>
-
           </table>
 
         </div>
@@ -1234,27 +921,17 @@
 
             <label>
               Compte
-
               <select [(ngModel)]="tx.account">
-
-                <option
-                  *ngFor="let a of state.accounts"
+                <option *ngFor="let a of state.accounts"
                   [value]="a.id">
-
-                  {{ a.id }} · {{ a.name }}
-
+                  {{a.id}} · {{a.name}}
                 </option>
-
               </select>
-
             </label>
 
             <label>
               Date
-
-              <input
-                type="date"
-                [(ngModel)]="tx.date">
+              <input type="date" [(ngModel)]="tx.date">
             </label>
 
             <label>
@@ -1264,65 +941,49 @@
 
             <label>
               Type
-
               <select [(ngModel)]="tx.type">
-
                 <option *ngFor="let t of types">
-                  {{ t }}
+                  {{t}}
                 </option>
-
               </select>
-
             </label>
 
             <label>
               Quantité
-
-              <input
-                type="number"
+              <input type="number"
                 [(ngModel)]="tx.quantity">
             </label>
 
             <label>
               Prix
-
-              <input
-                type="number"
+              <input type="number"
                 [(ngModel)]="tx.price">
             </label>
 
             <label>
               Frais
-
-              <input
-                type="number"
+              <input type="number"
                 [(ngModel)]="tx.fee">
             </label>
 
             <label>
               Devise
-
               <select [(ngModel)]="tx.currency">
                 <option>CAD</option>
                 <option>USD</option>
                 <option>EUR</option>
               </select>
-
             </label>
 
             <label>
               Taux CAD
-
-              <input
-                type="number"
+              <input type="number"
                 [(ngModel)]="tx.rate">
             </label>
 
             <label>
               Date du taux
-
-              <input
-                type="date"
+              <input type="date"
                 [(ngModel)]="tx.rateDate">
             </label>
 
@@ -1340,14 +1001,12 @@
 
           <div class="actions">
 
-            <button
-              class="secondary"
-              (click)="tx = newTx()">
+            <button class="secondary"
+              (click)="tx=newTx()">
               Nouveau
             </button>
 
-            <button
-              class="primary"
+            <button class="primary"
               [disabled]="busy"
               (click)="saveTx()">
               Enregistrer
@@ -1362,11 +1021,9 @@
           <h2>Journal des modifications</h2>
 
           <p *ngFor="let a of state.audit">
-
-            {{ a.action }} ·
-            {{ a.tx }} ·
-            {{ a.justification || '—' }}
-
+            {{a.action}} ·
+            {{a.tx}} ·
+            {{a.justification||'—'}}
           </p>
 
         </div>
@@ -1375,20 +1032,17 @@
 
       <!-- PARAMÈTRES -->
 
-      <ng-container *ngIf="page === 'settings'">
+      <ng-container *ngIf="page==='settings'">
 
         <h1>Paramètres</h1>
 
-        <p>
-          Comptes, liquidités et options locales.
-        </p>
+        <p>Comptes, liquidités et options locales.</p>
 
         <div class="panel">
 
           <h2>Comptes d’investissement</h2>
 
           <table>
-
             <thead>
               <tr>
                 <th>ID</th>
@@ -1397,20 +1051,14 @@
                 <th>Type</th>
               </tr>
             </thead>
-
             <tbody>
-
               <tr *ngFor="let a of state.accounts">
-
-                <td>{{ a.id }}</td>
-                <td>{{ a.institution }}</td>
-                <td>{{ a.name }}</td>
-                <td>{{ a.type }}</td>
-
+                <td>{{a.id}}</td>
+                <td>{{a.institution}}</td>
+                <td>{{a.name}}</td>
+                <td>{{a.type}}</td>
               </tr>
-
             </tbody>
-
           </table>
 
           <div class="formgrid">
@@ -1432,20 +1080,17 @@
 
             <label>
               Type
-
               <select [(ngModel)]="account.type">
                 <option>NON_ENREGISTRE</option>
                 <option>CELI</option>
                 <option>REER</option>
                 <option>CELIAPP</option>
               </select>
-
             </label>
 
           </div>
 
-          <button
-            class="primary"
+          <button class="primary"
             (click)="saveAccount()">
             Enregistrer le compte
           </button>
@@ -1460,24 +1105,19 @@
 
             <label>
               Encaisse (CAD)
-
-              <input
-                type="number"
+              <input type="number"
                 [(ngModel)]="cash">
             </label>
 
             <label>
               Actifs désignés (CAD)
-
-              <input
-                type="number"
+              <input type="number"
                 [(ngModel)]="assets">
             </label>
 
           </div>
 
-          <button
-            class="primary"
+          <button class="primary"
             (click)="saveSettings()">
             Enregistrer
           </button>
@@ -1507,87 +1147,68 @@
 
             <label>
               Type
-
               <select [(ngModel)]="option.type">
                 <option>PUT_VENDU</option>
                 <option>CALL_VENDU</option>
                 <option>PUT_ACHETE</option>
                 <option>CALL_ACHETE</option>
               </select>
-
             </label>
 
             <label>
               Contrats
-
-              <input
-                type="number"
+              <input type="number"
                 [(ngModel)]="option.contracts">
             </label>
 
             <label>
               Multiplicateur
-
-              <input
-                type="number"
+              <input type="number"
                 [(ngModel)]="option.multiplier">
             </label>
 
             <label>
               Prix d’exercice
-
-              <input
-                type="number"
+              <input type="number"
                 [(ngModel)]="option.strike">
             </label>
 
             <label>
               Prix de référence
-
-              <input
-                type="number"
+              <input type="number"
                 [(ngModel)]="option.reference">
             </label>
 
             <label>
               Date de référence
-
-              <input
-                type="date"
+              <input type="date"
                 [(ngModel)]="option.referenceDate">
             </label>
 
             <label>
               Échéance
-
-              <input
-                type="date"
+              <input type="date"
                 [(ngModel)]="option.expiry">
             </label>
 
             <label>
               Devise
-
               <select [(ngModel)]="option.currency">
                 <option>CAD</option>
                 <option>USD</option>
                 <option>EUR</option>
               </select>
-
             </label>
 
             <label>
               Taux CAD
-
-              <input
-                type="number"
+              <input type="number"
                 [(ngModel)]="option.rate">
             </label>
 
           </div>
 
-          <button
-            class="primary"
+          <button class="primary"
             (click)="saveOption()">
             Enregistrer l’option
           </button>

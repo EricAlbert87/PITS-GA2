@@ -7,11 +7,7 @@ import { ChartComponent, ChartPoint } from './chart.component';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    ChartComponent
-  ],
+  imports: [CommonModule, FormsModule, ChartComponent],
   templateUrl: './app.component.html'
 })
 export class AppComponent implements OnInit {
@@ -19,6 +15,7 @@ export class AppComponent implements OnInit {
   page = 'dashboard';
   year = 2026;
   years = [2024, 2025, 2026, 2027];
+
   busy = false;
   error = '';
   notice = '';
@@ -84,64 +81,13 @@ export class AppComponent implements OnInit {
   assets = 0;
   settingsOpen = false;
 
-  chartCategory = '';
-  chartMonth = '';
-
-  chartMonths = [
-    'Janvier',
-    'Février',
-    'Mars',
-    'Avril',
-    'Mai',
-    'Juin',
-    'Juillet',
-    'Août',
-    'Septembre',
-    'Octobre',
-    'Novembre',
-    'Décembre'
-  ];
-
-  chartColors: Record<string, string> = {
-    'Gains en capital': '#168181',
-    'Pertes en capital': '#b54146',
-    'Dividendes': '#479ca4',
-    'Intérêts': '#647d95',
-    'Revenus étrangers': '#d4a34c',
-    'Primes expirées': '#7368a6'
-  };
-
   nav = [
-    {
-      id: 'dashboard',
-      icon: '▦',
-      label: 'Tableau de bord'
-    },
-    {
-      id: 'import',
-      icon: '⇧',
-      label: 'Importation'
-    },
-    {
-      id: 'report',
-      icon: '▤',
-      label: 'Rapport fiscal'
-    },
-    {
-      id: 'positions',
-      icon: '◈',
-      label: 'Positions'
-    },
-    {
-      id: 'transactions',
-      icon: '⇄',
-      label: 'Transactions'
-    },
-    {
-      id: 'settings',
-      icon: '⚙',
-      label: 'Paramètres'
-    }
+    {id: 'dashboard', icon: '▦', label: 'Tableau de bord'},
+    {id: 'import', icon: '⇧', label: 'Importation'},
+    {id: 'report', icon: '▤', label: 'Rapport fiscal'},
+    {id: 'positions', icon: '◈', label: 'Positions'},
+    {id: 'transactions', icon: '⇄', label: 'Transactions'},
+    {id: 'settings', icon: '⚙', label: 'Paramètres'}
   ];
 
   types = [
@@ -173,28 +119,24 @@ export class AppComponent implements OnInit {
     };
   }
 
-  async api(
-    path: string,
-    method = 'GET',
-    data?: any
-  ) {
-    const body = data instanceof FormData
+  async api(path: string, method = 'GET', data?: any) {
+    let body = data instanceof FormData
       ? data
       : data === undefined
         ? undefined
         : JSON.stringify(data);
 
-    const r = await fetch('/api' + path, {
+    let r = await fetch('/api' + path, {
       method,
       headers:
         data instanceof FormData || data === undefined
           ? {}
-          : { 'Content-Type': 'application/json' },
+          : {'Content-Type': 'application/json'},
       body
     });
 
     if (!r.ok) {
-      const x = await r.json().catch(() => ({}));
+      let x = await r.json().catch(() => ({}));
 
       throw Error(
         x.message || `Erreur HTTP ${r.status}`
@@ -229,21 +171,16 @@ export class AppComponent implements OnInit {
 
   async reload() {
     this.state = await this.api('/state');
+    this.report = await this.api('/report/' + this.year);
 
-    this.report = await this.api(
-      '/report/' + this.year
-    );
-
-    const s = this.state.settings[0];
+    let s = this.state.settings[0];
 
     this.cash = Number(s?.cash || 0);
     this.assets = Number(s?.assets || 0);
 
-    if (
-      !this.report.positions.some(
-        (p: any) => this.key(p) === this.selected
-      )
-    ) {
+    if (!this.report.positions.some(
+      (p: any) => this.key(p) === this.selected
+    )) {
       this.selected = this.report.positions.length
         ? this.key(this.report.positions[0])
         : '';
@@ -278,23 +215,23 @@ export class AppComponent implements OnInit {
   }
 
   get relevantTx() {
-    const p = this.position;
+    let p = this.position;
 
     return p
       ? this.state.transactions.filter(
-          (t: any) =>
-            t.symbol === p.symbol &&
-            t.date.slice(0, 4) <= String(this.year) &&
-            (
-              p.scope === 'NON_ENREGISTRE'
-                ? this.state.accounts.some(
-                    (a: any) =>
-                      a.id === t.account &&
-                      a.type === 'NON_ENREGISTRE'
-                  )
-                : t.account === p.scope
-            )
-        )
+        (t: any) =>
+          t.symbol === p.symbol &&
+          t.date.slice(0, 4) <= String(this.year) &&
+          (
+            p.scope === 'NON_ENREGISTRE'
+              ? this.state.accounts.some(
+                  (a: any) =>
+                    a.id === t.account &&
+                    a.type === 'NON_ENREGISTRE'
+                )
+              : t.account === p.scope
+          )
+      )
       : [];
   }
 
@@ -309,9 +246,9 @@ export class AppComponent implements OnInit {
             (a: any) => a.id === t.account
           )?.institution
         ]
-          .join(' ')
-          .toLowerCase()
-          .includes(this.filter.toLowerCase()) &&
+        .join(' ')
+        .toLowerCase()
+        .includes(this.filter.toLowerCase()) &&
 
         (!this.accountFilter ||
           t.account === this.accountFilter) &&
@@ -325,12 +262,9 @@ export class AppComponent implements OnInit {
     );
   }
 
-  get totals(): { key: string; value: any }[] {
+  get totals(): {key: string, value: any}[] {
     return Object.entries(this.report.totals)
-      .map(([key, value]) => ({
-        key,
-        value
-      }));
+      .map(([key, value]) => ({key, value}));
   }
 
   get activeOptions() {
@@ -341,17 +275,13 @@ export class AppComponent implements OnInit {
 
   liquidity(o: any) {
     return o.type === 'PUT_VENDU'
-      ? o.contracts *
-        o.multiplier *
-        o.strike *
-        o.rate
+      ? o.contracts * o.multiplier * o.strike * o.rate
       : 0;
   }
 
-  get required(): number {
+  get required() {
     return this.activeOptions.reduce(
-      (s: number, o: any) =>
-        s + this.liquidity(o),
+      (s: number, o: any) => s + this.liquidity(o),
       0
     );
   }
@@ -376,7 +306,7 @@ export class AppComponent implements OnInit {
   }
 
   get simulation() {
-    const p = this.position;
+    let p = this.position;
 
     return p &&
       p.scope === 'NON_ENREGISTRE' &&
@@ -384,8 +314,7 @@ export class AppComponent implements OnInit {
       this.saleQuantity <= p.quantity &&
       this.salePrice >= 0 &&
       this.saleFee >= 0 &&
-      this.saleFee <=
-        this.saleQuantity * this.salePrice
+      this.saleFee <= this.saleQuantity * this.salePrice
 
       ? this.saleQuantity *
         (this.salePrice - p.cost / p.quantity) -
@@ -396,19 +325,16 @@ export class AppComponent implements OnInit {
 
   chooseFile(e: Event) {
     this.file =
-      (e.target as HTMLInputElement).files?.[0] ||
-      null;
+      (e.target as HTMLInputElement).files?.[0] || null;
 
     this.preview = null;
   }
 
   inspect() {
-    if (!this.file) {
-      return;
-    }
+    if (!this.file) return;
 
     this.run(async () => {
-      const f = new FormData();
+      let f = new FormData();
 
       f.append('file', this.file!);
 
@@ -426,7 +352,7 @@ export class AppComponent implements OnInit {
 
   commit() {
     this.run(async () => {
-      const r = await this.api(
+      let r = await this.api(
         '/import/commit',
         'POST',
         this.preview.valid
@@ -443,11 +369,7 @@ export class AppComponent implements OnInit {
   }
 
   edit(t: any) {
-    this.tx = {
-      ...t,
-      note: ''
-    };
-
+    this.tx = {...t, note: ''};
     this.go('transactions');
   }
 
@@ -472,16 +394,14 @@ export class AppComponent implements OnInit {
       'Justification de la suppression :'
     );
 
-    if (!note?.trim()) {
-      return;
-    }
+    if (!note?.trim()) return;
 
     this.run(async () => {
       await this.api(
         '/transactions/' +
-        encodeURIComponent(t.id) +
-        '?note=' +
-        encodeURIComponent(note),
+          encodeURIComponent(t.id) +
+          '?note=' +
+          encodeURIComponent(note),
         'DELETE'
       );
 
@@ -562,44 +482,55 @@ export class AppComponent implements OnInit {
     );
   }
 
+  // GRAPHIQUES INTERACTIFS
+
+  chartCategory = '';
+  chartMonth = '';
+
+  chartMonths = [
+    'Janvier',
+    'Février',
+    'Mars',
+    'Avril',
+    'Mai',
+    'Juin',
+    'Juillet',
+    'Août',
+    'Septembre',
+    'Octobre',
+    'Novembre',
+    'Décembre'
+  ];
+
   get annualChart(): ChartPoint[] {
-    return this.totals.map(total => ({
-      label: total.key,
-
-      value: Number(total.value),
-
-      color: Number(total.value) < 0
-        ? '#b54146'
-        : this.chartColors[total.key] || '#168181'
+    return this.totals.map(t => ({
+      label: t.key,
+      value: Number(t.value)
     }));
   }
 
   get liquidityChart(): ChartPoint[] {
-    const balance =
-      this.cash + this.assets - this.required;
-
     return [
       {
         label: 'Liquidités disponibles',
-        value: this.cash,
-        color: '#168181'
+        value: Number(this.cash)
       },
       {
         label: 'Actifs désignés',
-        value: this.assets,
-        color: '#479ca4'
+        value: Number(this.assets)
       },
       {
         label: 'Besoins des puts',
-        value: this.required,
+        value: Number(this.required),
         color: '#d4a34c'
       },
       {
         label: 'Couverture nette',
-        value: balance,
-        color: balance < 0
-          ? '#b54146'
-          : '#344b62'
+        value:
+          Number(this.cash) +
+          Number(this.assets) -
+          Number(this.required),
+        color: '#344b62'
       }
     ];
   }
@@ -611,62 +542,39 @@ export class AppComponent implements OnInit {
       if (
         this.chartCategory &&
         line.category !== this.chartCategory
-      ) {
-        continue;
-      }
+      ) continue;
 
-      const month =
-        Number(line.date.slice(5, 7)) - 1;
+      const index =
+        Number(String(line.date).slice(5, 7)) - 1;
 
-      if (month >= 0 && month < 12) {
-        amounts[month] +=
+      if (index >= 0 && index < 12) {
+        amounts[index] +=
           Math.round(Number(line.amount) * 100);
       }
     }
 
-    return this.chartMonths.map(
-      (month, index) => ({
-        label: month,
-        value: amounts[index] / 100
-      })
-    );
+    return this.chartMonths.map((label, i) => ({
+      label,
+      value: amounts[i] / 100
+    }));
   }
 
   get positionChart(): ChartPoint[] {
-    const position = this.position;
+    const p = this.position;
 
-    if (!position) {
-      return [];
-    }
-
-    return [
+    return p ? [
       {
-        label:
-          position.scope === 'NON_ENREGISTRE'
-            ? 'PBR fiscal / unité'
-            : 'Coût de suivi / unité',
-
-        value: Number(position.average),
-
+        label: p.scope === 'NON_ENREGISTRE'
+          ? 'PBR fiscal / unité'
+          : 'Coût de suivi / unité',
+        value: Number(p.average),
         color: '#344b62'
       },
       {
         label: 'Coût économique / unité',
-
-        value: Number(position.economicAverage),
-
-        color: '#168181'
+        value: Number(p.economicAverage)
       }
-    ];
-  }
-
-  get positionCostDifference(): number {
-    if (!this.position) {
-      return 0;
-    }
-
-    return Number(this.position.average) -
-      Number(this.position.economicAverage);
+    ] : [];
   }
 
   openChartCategory(category: string): void {
@@ -684,40 +592,35 @@ export class AppComponent implements OnInit {
     }
   }
 
-  toggleChartMonth(month: string): void {
-    this.chartMonth =
-      this.chartMonth === month
-        ? ''
-        : month;
-
+  setChartMonth(month: string): void {
+    this.chartMonth = month;
     this.selectedLine = null;
+  }
+
+  toggleChartMonth(month: string): void {
+    this.setChartMonth(
+      this.chartMonth === month ? '' : month
+    );
   }
 
   clearChartFilters(): void {
     this.chartCategory = '';
-    this.chartMonth = '';
-    this.selectedLine = null;
+    this.setChartMonth('');
   }
 
   get filteredReportLines(): any[] {
     return this.report.lines.filter(
-      (line: any) => {
-        const monthIndex =
-          Number(line.date.slice(5, 7)) - 1;
-
-        const month =
-          this.chartMonths[monthIndex];
-
-        const validCategory =
+      (l: any) =>
+        (
           !this.chartCategory ||
-          line.category === this.chartCategory;
-
-        const validMonth =
+          l.category === this.chartCategory
+        ) &&
+        (
           !this.chartMonth ||
-          month === this.chartMonth;
-
-        return validCategory && validMonth;
-      }
+          this.chartMonths[
+            Number(String(l.date).slice(5, 7)) - 1
+          ] === this.chartMonth
+        )
     );
   }
 }
